@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthPulse | Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f6fc;color:#29263b}
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+width:245px;background:white;padding:28px 20px;
+position:fixed;height:100vh;border-right:1px solid #eee
+}
+.logo{font-size:25px;font-weight:800;color:#7655c9;margin-bottom:42px}
+.logo span{color:#a18ae1}
+.menu-title{font-size:11px;color:#aaa;margin:25px 12px 12px}
+.nav a{
+display:block;padding:14px 13px;margin:5px 0;
+border-radius:10px;text-decoration:none;color:#777;font-size:14px
+}
+.nav a.active,.nav a:hover{background:#eee9fb;color:#7655c9;font-weight:bold}
+
+.main{margin-left:245px;width:calc(100% - 245px);padding:32px 38px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+h1{font-size:27px;margin-bottom:8px}
+.sub{font-size:13px;color:#999}
+.profile{background:white;padding:12px 18px;border-radius:12px;font-size:13px}
+
+.welcome{
+background:linear-gradient(110deg,#7959ca,#a58ae6);
+padding:30px;border-radius:18px;color:white;margin-bottom:28px;
+display:flex;justify-content:space-between;align-items:center
+}
+.welcome h2{font-size:24px;margin-bottom:10px}
+.welcome p{font-size:14px;opacity:.9}
+.welcome-icon{font-size:65px}
+
+.section-title{font-size:19px;margin:25px 0 17px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.card{background:white;padding:21px;border-radius:15px;border:1px solid #eee}
+.card-icon{font-size:24px;margin-bottom:16px}
+.card-label{color:#999;font-size:12px;margin-bottom:9px}
+.card-value{font-size:27px;font-weight:bold;color:#342d4a}
+.card-note{font-size:11px;color:#8b72ca;margin-top:9px}
+
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.panel{background:white;padding:24px;border-radius:15px;border:1px solid #eee}
+.panel h3{font-size:16px;margin-bottom:20px}
+
+.activity{
+display:flex;align-items:center;justify-content:space-between;
+gap:12px;padding:15px 0;border-bottom:1px solid #f0eef5;font-size:13px
+}
+.severity{background:#fff0e8;color:#db854e;padding:6px 10px;border-radius:20px;font-size:11px}
+.mild{background:#e9f7ee;color:#419d68}
+.moderate{background:#fff5dc;color:#b78b28}
+
+.btn{
+background:#7655c9;color:white;padding:12px 19px;
+border:0;border-radius:9px;cursor:pointer;font-weight:bold
+}
+.btn:hover{background:#6041ae}
+.delete-btn{background:#fff0f0;color:#d45a5a;padding:8px 11px;font-size:11px}
+.delete-btn:hover{background:#fbdada}
+
+.empty{color:#999;font-size:13px;padding:20px 0}
+
+input,select,textarea{
+width:100%;padding:12px;border:1px solid #ddd;
+border-radius:8px;margin:8px 0 16px;font:inherit
+}
+.modal{
+display:none;position:fixed;inset:0;background:#0007;
+align-items:center;justify-content:center;padding:20px;z-index:5
+}
+.modal-box{
+background:white;padding:28px;border-radius:16px;
+width:430px;max-width:100%;max-height:90vh;overflow:auto
+}
+.modal-box h2{margin-bottom:20px;color:#7655c9}
+.close{float:right;cursor:pointer;font-size:22px}
+.flash{
+padding:13px;background:#eee9fb;color:#6545ae;
+border-radius:9px;margin-bottom:15px;font-size:13px
+}
+small{color:#999;line-height:1.7}
+
+@media(max-width:900px){
+.sidebar{width:190px}
+.main{margin-left:190px;width:calc(100% - 190px);padding:22px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.content-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+.sidebar{position:static;width:100%;height:auto;padding:15px}
+.layout{display:block}
+.logo{margin-bottom:12px}
+.nav{display:flex;overflow:auto}
+.nav a{white-space:nowrap}
+.menu-title{display:none}
+.main{margin:0;width:100%;padding:18px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.welcome-icon{display:none}
+.profile{display:none}
+.top{gap:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+<div class="logo">♡ Health<span>Pulse</span></div>
+
+<div class="menu-title">MAIN MENU</div>
+<nav class="nav">
+<a href="{{ url_for('dashboard') }}" class="active">▦ &nbsp; Dashboard</a>
+<a href="#symptoms">♡ &nbsp; My Symptoms</a>
+<a href="#history">◷ &nbsp; History</a>
+<a href="#reports">▤ &nbsp; Health Reports</a>
+</nav>
+
+<div class="menu-title">ACCOUNT</div>
+<nav class="nav">
+<a href="#profile">♙ &nbsp; My Profile</a>
+<a href="{{ url_for('logout') }}">↪ &nbsp; Logout</a>
+</nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<header class="top">
+<div>
+<h1>Dashboard</h1>
+<p class="sub">Your personal health overview</p>
+</div>
+<div class="profile">👤 Welcome, {{ user_name }}</div>
+</header>
+
+<!-- WELCOME -->
+<section class="welcome">
+<div>
+<h2>Hello, {{ user_name }}! 👋</h2>
+<p>Take care of yourself. Track your symptoms and monitor your health.</p>
+<br>
+<button class="btn" style="background:white;color:#7655c9"
+onclick="openModal()">+ Add New Symptom</button>
+</div>
+<div class="welcome-icon">💜</div>
+</section>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<!-- OVERVIEW -->
+<h2 class="section-title">Health Overview</h2>
+
+<section class="cards">
+<div class="card">
+<div class="card-icon">♡</div>
+<div class="card-label">Total Symptoms</div>
+<div class="card-value">{{ total }}</div>
+<div class="card-note">Total recorded entries</div>
+</div>
+
+<div class="card">
+<div class="card-icon">📅</div>
+<div class="card-label">Today's Entries</div>
+<div class="card-value">{{ today }}</div>
+<div class="card-note">Recorded today</div>
+</div>
+
+<div class="card">
+<div class="card-icon">📊</div>
+<div class="card-label">Severe Symptoms</div>
+<div class="card-value">{{ severe }}</div>
+<div class="card-note">Marked as severe</div>
+</div>
+
+<div class="card">
+<div class="card-icon">✨</div>
+<div class="card-label">Tracking Status</div>
+<div class="card-value" style="font-size:20px">Active</div>
+<div class="card-note">Keep tracking regularly</div>
+</div>
+</section>
+
+<!-- RECENT SYMPTOMS -->
+<h2 class="section-title">Recent Activity</h2>
+
+<section class="content-grid">
+<div class="panel">
+<h3>Recent Symptoms</h3>
+
+{% for r in records[:5] %}
+<div class="activity">
+<div>
+<b>{{ r['symptom_name'] }}</b><br>
+<small>{{ r['date'] }} · {{ r['duration'] or 'Duration not specified' }}</small>
+</div>
+<span class="severity {{ r['severity']|lower }}">
+{{ r['severity'] }}
+</span>
+</div>
+{% else %}
+<p class="empty">No symptoms recorded yet. Add your first symptom!</p>
+{% endfor %}
+
+</div>
+
+<div class="panel">
+<h3>Health Reminder 💜</h3>
+<p class="sub" style="line-height:1.9">
+Remember to record your symptoms regularly.
+Keep your health history updated and discuss concerning symptoms with a healthcare professional.
+</p>
+<br>
+<button class="btn" onclick="openModal()">Add Symptom</button>
+</div>
+</section>
+
+<!-- HISTORY -->
+<h2 class="section-title" id="symptoms">My Symptom Records</h2>
+
+<div class="panel" id="history">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h3 style="margin:0">All Recorded Symptoms</h3>
+<button class="btn" onclick="openModal()">+ Add Symptom</button>
+</div>
+
+{% for r in records %}
+<div class="activity">
+<div style="flex:1">
+<b>{{ r['symptom_name'] }}</b><br>
+<small>
+Date: {{ r['date'] }} |
+Duration: {{ r['duration'] or 'Not specified' }}
+</small><br>
+<small>{{ r['notes'] or 'No additional notes' }}</small>
+</div>
+
+<div style="text-align:right">
+<span class="severity {{ r['severity']|lower }}">{{ r['severity'] }}</span>
+
+<form method="POST"
+action="{{ url_for('delete_symptom', symptom_id=r['id']) }}"
+onsubmit="return confirm('Delete this symptom record?')">
+<button class="btn delete-btn" type="submit">Delete</button>
+</form>
+</div>
+</div>
+{% else %}
+<p class="empty">Your symptom history will appear here.</p>
+{% endfor %}
+</div>
+
+<!-- REPORTS PLACEHOLDER -->
+<h2 class="section-title" id="reports">Health Reports</h2>
+<div class="panel">
+<h3>Your Health Records</h3>
+<p class="sub">You currently have {{ total }} symptom entries in your records.</p>
+<p class="sub" style="margin-top:10px">Detailed reports and downloadable analytics will be added next.</p>
+</div>
+
+<p class="sub" style="margin-top:30px;text-align:center">
+HealthPulse · Personal Symptom Tracking System
+</p>
+
+</main>
+</div>
+
+<!-- ADD SYMPTOM MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box">
+
+<span class="close" onclick="closeModal()">×</span>
+<h2>♡ Add New Symptom</h2>
+
+<form method="POST" action="{{ url_for('add_symptom') }}">
+
+<label>Symptom Name</label>
+<input type="text" name="name"
+placeholder="Example: Headache" required>
+
+<label>Severity</label>
+<select name="level" required>
+<option value="">Select severity</option>
+<option value="Mild">Mild</option>
+<option value="Moderate">Moderate</option>
+<option value="Severe">Severe</option>
+</select>
+
+<label>Date</label>
+<input type="date" name="date"
+value="{{ records[0]['date'] if false else '' }}"
+id="symptomDate" required>
+
+<label>Duration</label>
+<input type="text" name="duration"
+placeholder="Example: 2 hours">
+
+<label>Additional Notes</label>
+<textarea name="notes" rows="3"
+placeholder="Describe your symptoms..."></textarea>
+
+<button type="submit" class="btn" style="width:100%">
+Save Symptom
+</button>
+
+</form>
+</div>
+</div>
+
+<script>
+function openModal(){
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+document.getElementById("symptomDate").value =
+ new Date().toISOString().slice(0,10);
+
+document.getElementById("modal").addEventListener("click",function(e){
+ if(e.target===this)closeModal();
+});
+</script>
+
+</body>
+</html>
+

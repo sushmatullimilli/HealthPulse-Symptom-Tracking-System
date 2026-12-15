@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>HealthPulse Register</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0fc;font-family:Arial;display:grid;place-items:center;min-height:100vh}
+.box{background:white;padding:40px;border-radius:20px;width:370px;max-width:92%;box-shadow:0 10px 35px #ddd}
+h1{color:#7958ca;text-align:center}
+p{text-align:center;color:#888}
+input{width:100%;padding:14px;margin:10px 0 18px;border:1px solid #ddd;border-radius:9px}
+button{width:100%;padding:14px;background:#7958ca;color:white;border:0;border-radius:9px;font-size:15px;cursor:pointer}
+a{color:#7958ca;text-decoration:none}
+.msg{color:#b44;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>♡ HealthPulse</h1>
+<p>Create your personal health account.</p>
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}
+{% endwith %}
+<form method="POST">
+<label>Full Name</label>
+<input type="text" name="name" placeholder="Your name" required>
+<label>Email</label>
+<input type="email" name="email" placeholder="Your email" required>
+<label>Password</label>
+<input type="password" name="password" placeholder="Minimum 8 characters" minlength="8" required>
+<button type="submit">Create Account</button>
+</form>
+<p>Already registered? <a href="/login">Login here</a></p>
+</div>
+</body>
+</html>
